@@ -6,7 +6,7 @@ Aplicação low-code construída na plataforma **OutSystems Developer Cloud (ODC
 > Autora: Lígia Lopes
 
 **App publicado (demo):** https://personal-ccezjknn-dev.outsystems.app/Torque/
-**Vídeo pitch:** _link a ser adicionado_
+**Vídeo pitch:** https://youtu.be/qKqi3OYl6jQ
 
 ## 1. Problema
 
