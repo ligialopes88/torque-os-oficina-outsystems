@@ -1,94 +1,80 @@
-<!-- ATENÇÃO (remover antes de entregar): confirmar quais itens de IA/regras de status/Timer foram de fato construídos no ODC Studio e apagar da seção 3, 6 e 9 o que não existir. -->
-# Torque — Gestão inteligente de ordens de serviço para oficinas mecânicas
+# Torque — Gestão de ordens de serviço para oficinas mecânicas
 
-Aplicação low-code construída em **OutSystems** que substitui o caderno, a planilha e o WhatsApp no dia a dia de uma oficina mecânica. Cada ordem de serviço (OS) é classificada e priorizada por IA no momento em que é aberta, e o gestor acompanha tudo em um painel de indicadores.
+Aplicação low-code construída na plataforma **OutSystems Developer Cloud (ODC)** para substituir caderno, planilha e WhatsApp no controle de ordens de serviço (OS) de uma oficina mecânica.
 
 > Trabalho da disciplina **Desenvolvimento de Aplicações Web Low Code** — UniFECAF.
 > Autora: Lígia Lopes
 
+**App publicado (demo):** https://personal-ccezjknn-dev.outsystems.app/Torque/
+**Vídeo pitch:** _link a ser adicionado_
+
 ## 1. Problema
 
-Pequenas oficinas controlam as ordens de serviço em caderno, planilha e conversas de WhatsApp. O resultado: relato do cliente perdido, carro parado sem prazo, orçamento que ninguém cobra e nenhuma visão do que dá lucro. O atendente gasta tempo reescrevendo o que o cliente disse, e o gestor não sabe o que está atrasado.
+Pequenas oficinas costumam controlar as ordens de serviço em caderno, planilha e conversas de WhatsApp. O resultado: o relato do cliente se perde, o carro fica parado sem prazo definido e o dono não enxerga o que está aberto, em execução ou já entregue, nem quanto cada tipo de serviço rende.
 
 ## 2. Solução
 
-O atendente cadastra o cliente e o veículo e abre a OS com o relato do cliente. A IA lê o relato e devolve:
+O Torque centraliza clientes, veículos e ordens de serviço em um só lugar. O atendente cadastra o cliente e o veículo e abre a OS com o relato do problema, o tipo de serviço, a prioridade, o responsável e o prazo de entrega. O gestor acompanha tudo em um painel com indicadores e gráficos.
 
-- tipo de serviço;
-- prioridade (problemas de segurança, como freio, sobem para Alta);
-- resumo técnico para o mecânico;
-- até 3 perguntas de diagnóstico;
-- itens prováveis de orçamento, **sem preços** (quem decide o preço é sempre uma pessoa).
+## 3. Funcionalidades (o que o app faz hoje)
 
-A OS segue um fluxo com regras: **Aberta → Diagnóstico → Orçamento → Em execução → Pronta → Entregue** (ou **Cancelada**, com motivo obrigatório).
+- Cadastro de **clientes** e **veículos** (placa, cliente vinculado).
+- **Ordens de serviço**: abertura e edição com veículo, tipo de serviço, descrição do problema, prioridade, status, responsável, data de abertura, previsão de entrega e valor final.
+- **Lista de OS** com busca e filtros por tipo de serviço, prioridade e status, e ordenação por coluna.
+- **Fluxo de status** da OS (Aberta, Em execução, Pronta, Entregue, entre outros).
+- **Painel (Dashboard)** com indicadores: OS abertas, OS em execução, receita entregue, chamadas de IA e falhas de e-mail; e gráficos de OS por status, por prioridade e por tipo de serviço.
+- **Registro de chamadas de IA** (tela *Ai Logs* e entidade própria), para auditoria.
+- **Papéis de acesso**: Administrador, Atendente e Gerente.
+- Dados de exemplo já carregados (clientes, veículos e ordens de serviço) para testar sem cadastrar nada.
 
-## 3. Funcionalidades
+## 4. IA e automação
 
-- Cadastro de clientes e veículos
-- Abertura de OS com classificação automática por IA
-- Fluxo de status com regras de negócio e histórico automático
-- Itens da OS (peças e mão de obra) e valor total
-- Alerta por e-mail de diagnóstico atrasado e de orçamento sem resposta (Timer)
-- Dois perfis: **Atendente** (suas OS e as sem responsável) e **Gestor** (tudo, painel, reatribuição e descontos)
-- Painel com: OS por status, faturamento por tipo de serviço, taxa de aprovação de orçamentos e OS atrasadas
-- Registro (LogIA) de toda chamada à IA, para auditoria
+**Estado atual (transparência):** a estrutura para IA está pronta, mas a chamada a um modelo de IA ainda **não está conectada**.
 
-## 4. Arquitetura (Canvas OutSystems)
+- Já existem na OS os campos **Resumo técnico**, **Perguntas de diagnóstico** e **Itens prováveis**, pensados para receber a sugestão da IA a partir do relato do cliente.
+- Já existem a entidade e a tela de **registro de chamadas de IA** e o indicador "Chamadas de IA" no painel.
+- Hoje esses campos são preenchidos manualmente. Nenhuma sugestão automática é gerada ao salvar a OS.
 
-| Camada | Módulo | Responsabilidade |
-|---|---|---|
-| Interface | `Torque_App` | Telas, formulários, navegação e papéis |
-| Core | `Torque_Core` | Entidades, regras de negócio e fluxo de status |
-| Core | `Torque_Indicadores` | Consultas agregadas para o painel |
-| Foundation | `Torque_IA_Connector` | Integração REST com a API de IA |
-| Foundation | `Torque_Notificacoes` | Envio de e-mails |
-| Foundation | `Torque_Tema` | Identidade visual e componentes de tela |
+**Evolução planejada:** ao salvar uma OS, enviar só o relato e os dados do veículo (sem nome, telefone ou placa) para uma API de IA via REST, receber tipo de serviço, prioridade, resumo técnico, até 3 perguntas de diagnóstico e itens prováveis de orçamento (sem preço), e gravar cada chamada no registro de IA. Toda sugestão passa por revisão humana. Se a IA falhar, a OS é salva normalmente.
 
-As dependências vão sempre de cima para baixo (Interface → Core → Foundation).
+## 5. Arquitetura
 
-### Modelo de dados
+Aplicação **Reactive Web** gerada e publicada no ODC, em uma aplicação única:
 
-`Cliente` 1—N `Veiculo` 1—N `OrdemServico` 1—N (`ItemOS`, `Interacao`, `LogIA`). Entidades estáticas: `Status`, `Prioridade`, `TipoServico`.
+| Camada | Conteúdo |
+|---|---|
+| Interface | Telas: Dashboard, Customers, Vehicles, Service Orders (lista e formulário), Ai Logs |
+| Dados | Entidades: Cliente, Veículo, Ordem de Serviço, Item da OS, Registro de IA |
+| Acesso | Papéis: Administrador, Atendente, Gerente |
 
-## 5. Tecnologias
+**Evolução proposta (Canvas em camadas):** separar em módulos de interface, núcleo de regras (fluxo de status e indicadores) e fundação (integração de IA e notificações), com dependências sempre de cima para baixo.
 
-- OutSystems (Reactive Web App), Server Actions, Timers, Roles, REST
+## 6. Tecnologias
+
+- OutSystems Developer Cloud (Reactive Web App, entidades, papéis, telas)
 - OutSystems UI
-- **Forge:** OutSystems Charts (gráficos de rosca, pizza e barras do painel)
-- API de IA (JSON estruturado), chave guardada como segredo na Foundation
+- **Forge:** OutSystems Charts (gráficos do painel)
+- Geração inicial com o **Mentor**, a ferramenta de IA do OutSystems, e ajustes no ODC
 
-## 6. IA e automação
+## 7. Prints
 
-- **IA:** ação `ClassificarOS` envia só o relato e marca/modelo/ano/km. **Nenhum nome, telefone ou placa é enviado.**
-- A resposta é validada pelo Core. Se a IA falhar, a OS é salva com prioridade Média e um aviso, e o fluxo não trava.
-- **Automação sem IA:** Timer de hora em hora que sinaliza diagnóstico atrasado e orçamento parado.
+| Tela | Arquivo |
+|---|---|
+| Visão do app no ODC (telas, dados e papéis) | `prints/01-mentor-visao-do-app.png` |
+| Lista de ordens de serviço | `prints/02-lista-os.png` |
+| Nova ordem de serviço (formulário) | `prints/03-nova-os.png` e `prints/04-nova-os-final-do-form.png` |
+| Painel com indicadores e gráficos | `prints/05-painel.png` |
 
-## 7. Acessibilidade e uso responsável
+## 8. Como testar
 
-- Status comunicado por texto e ícone, não só por cor
-- Navegação por teclado e componentes do OutSystems UI
-- Minimização de dados e revisão humana de toda sugestão da IA
-- Permissões validadas no Core, não só na tela
+1. Abra https://personal-ccezjknn-dev.outsystems.app/Torque/
+2. Acesso: _a preencher_
+3. Em **Dashboard**, veja os indicadores e os gráficos.
+4. Em **Service Orders**, use a busca e os filtros e clique em **Add Service Order** para criar uma OS.
+5. Em **Customers** e **Vehicles**, cadastre ou edite registros.
+6. Em **Ai Logs**, veja o registro de chamadas de IA.
 
-## 8. Prints
+## 9. Acessibilidade e uso responsável
 
-<!-- Inserir os prints em /prints e listar aqui -->
-- `prints/01-login.png`
-- `prints/02-lista-os.png`
-- `prints/03-nova-os-ia.png`
-- `prints/04-detalhe-os.png`
-- `prints/05-painel.png`
-
-## 9. Como testar
-
-1. Acesse o app: https://personal-vedjoygp-dev.outsystems.app/Torque/
-2. Na tela de login, use o botão de usuário de exemplo **Log in as Matthew Shelton (Admin)** (não precisa de senha). Os perfis **Atendente** e **Gestor** também estão configurados.
-3. Cadastre um cliente e um veículo.
-4. Abra uma OS com o relato: *"o carro puxa para a direita ao frear e faz barulho na roda da frente"*.
-5. Confira a classificação da IA: prioridade **Alta**, tipo **Freios**, resumo técnico e perguntas.
-6. Avance o status até **Orçamento** (exige itens com preço) e depois **Em execução** (exige aprovação do cliente registrada).
-7. Entre como **Gestor** e abra o painel de indicadores.
-
-## 10. Vídeo pitch
-
-`<LINK DO VÍDEO — preencher>`
+- Status comunicado por texto e cor, com navegação por teclado dos componentes do OutSystems UI.
+- Minimização de dados no uso futuro de IA e revisão humana de toda sugestão.
