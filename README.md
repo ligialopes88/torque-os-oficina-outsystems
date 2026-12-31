@@ -67,12 +67,21 @@ Aplicação **Reactive Web** gerada e publicada no ODC, em uma aplicação únic
 
 ## 8. Como testar
 
-1. Abra https://personal-ccezjknn-dev.outsystems.app/Torque/
-2. Acesso: _a preencher_
-3. Em **Dashboard**, veja os indicadores e os gráficos.
-4. Em **Service Orders**, use a busca e os filtros e clique em **Add Service Order** para criar uma OS.
-5. Em **Customers** e **Vehicles**, cadastre ou edite registros.
-6. Em **Ai Logs**, veja o registro de chamadas de IA.
+O app publicado exige login do OutSystems, e não foi possível criar um usuário de teste a tempo da entrega. Por isso a demonstração completa está no **vídeo pitch** e nos **prints** da pasta `prints/`.
+
+Fluxo mostrado no vídeo:
+
+1. **Dashboard:** indicadores e gráficos.
+2. **Service Orders:** busca, filtros e **Add Service Order** para criar uma OS.
+3. **Customers** e **Vehicles:** cadastro e edição.
+4. **Ai Logs:** registro de chamadas de IA.
+
+## Limitações conhecidas
+
+- A **IA não está conectada**: os campos de resumo técnico, perguntas de diagnóstico e itens prováveis existem, mas não são preenchidos automaticamente (ver seção 4).
+- O acesso ao app publicado depende de login do OutSystems e não há usuário de teste para avaliação externa.
+- Se a previsão de entrega ficar em branco, o app grava a data "1 Jan 1900" (defeito de validação ainda não corrigido).
+- A arquitetura em módulos separados (seção 5) é uma proposta de evolução, não o estado atual.
 
 ## 9. Acessibilidade e uso responsável
 
